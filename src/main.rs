@@ -6,6 +6,7 @@ mod particlesystem;
 mod saver;
 // mod potentiallib;
 use iteraction::Interaction;
+use std::{os::unix::process::ExitStatusExt, time::{Duration, Instant}};
 
 
 fn main() {
@@ -88,19 +89,45 @@ fn main() {
     // теперь проверим задается ли начальный импульс у частицы, а также происходит ли симуляция
 
 
-    let potential = iteraction::LenardJones{epsilon: 1.0, sigma: 3.0};
-    let pusher = pusher::SimplePusher::new();
-    let config = particlesystem::Grid2DConfig::new(5.0, 5, 5);
-    let part_data = [(1.0, 1, 0.5)];
-    let time = 1e-4;
-    let dt = 1e-6;
-    let mut system = particlesystem::ParticleSystem::maxvell_create(&config, time,
-        dt, potential, pusher, &part_data);
+    // let potential = iteraction::LenardJones{epsilon: 1.0, sigma: 3.0};
+    // let pusher = pusher::SimplePusher::new();
+    // let config = particlesystem::Grid2DConfig::new(5.0, 5, 5);
+    // let part_data = [(1.0, 1, 0.5)];
+    // let time = 1e-1;
+    // let dt = 1e-6;
+    // let mut system = particlesystem::ParticleSystem::maxvell_create(&config, time,
+    //     dt, potential, pusher, &part_data);
 
-    let output_file = "exemple.ndjson";
-    let save_interval: usize = 10;
-    system.simulate(output_file,save_interval);
+    // let output_file = "exemple.ndjson";
+    // let save_interval: usize = 100;
+    let mut durations = [Duration::default(); 5];
 
+    for i in 0..5 {
+        let potential = iteraction::LenardJones{epsilon: 1.0, sigma: 3.0};
+        let pusher = pusher::SimplePusher::new();
+        let config = particlesystem::Grid2DConfig::new(5.0, 5, 5);
+        let part_data = [(1.0, 1, 0.5)];
+        let time = 1e-1;
+        let dt = 1e-6;
+        let mut system = particlesystem::ParticleSystem::maxvell_create(&config, time,
+            dt, potential, pusher, &part_data);
+        let output_file = "exemple.ndjson";
+        let save_interval: usize = 100;
+        
+        let start = Instant::now();
+        system.simulate(output_file, save_interval);
+        let duration = start.elapsed();
+        durations[i] = duration;
+    }
+    println!("durations of simulations: save_interval = 100, time=1e-1, dt=1e-6, part_data=[(1.0, 1, 0.5)]");
+    for i in 0..5 {
+        println!("duration: {:?}", durations[i]);
+    }
 }
 
 // залей все фигню на гитхаб, сделай ассоцированные типы для вектора и точки
+//duration: 9.079760721s
+// duration: 7.531280302s
+// duration: 7.064175937s
+// duration: 6.8950708s
+// duration: 6.849452817s

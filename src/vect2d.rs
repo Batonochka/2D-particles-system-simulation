@@ -1,7 +1,7 @@
 use std::{fmt::Display, ops::{Add, Mul, Sub, Div}};
 use serde::{Serialize, Deserialize};
 
-#[derive(Serialize, Deserialize, Copy, Clone, Debug, Default)]
+#[derive(Serialize, Deserialize, Clone, Debug, Default)]   
 pub struct Point2D
 {
     pub x: f64,
@@ -9,7 +9,7 @@ pub struct Point2D
 }
 /// сделать alias
 
-#[derive(Serialize, Deserialize, Copy, Clone, Debug, Default)]   
+#[derive(Serialize, Deserialize, Clone, Debug, Default)]   
 pub struct Vect2D
 { 
     pub x: f64,
