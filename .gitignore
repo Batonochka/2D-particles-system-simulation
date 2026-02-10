@@ -1,0 +1,5 @@
+/target
+**/target/
+example.ndjson
+*.json
+*.ndjson
