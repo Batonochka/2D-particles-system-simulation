@@ -2,7 +2,7 @@ use std::fmt;
 use serde::{Serialize, Deserialize};
 use crate::vect2d::{Point2D, Vect2D};
 
-#[derive(Serialize, Deserialize, Clone)]
+#[derive(Serialize, Deserialize, Clone, Copy)]
 pub struct Particle
 {
     pub mass: f64,
@@ -22,12 +22,12 @@ impl Particle
         Self{mass, pos, vel, charge: f64::default()}
     }
 }
-impl fmt::Display for &Particle
+impl fmt::Display for Particle
 {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result
     {
         write!(f, "Particle m={:.2},q={:.2}, pos={}, vel={}",
-               self.mass, self.charge, &self.pos, &self.vel);
+               self.mass, self.charge, &self.pos, &self.vel)?;
         Ok(())
     }   
 }

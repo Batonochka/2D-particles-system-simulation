@@ -76,7 +76,7 @@ where T: Interaction, U: Pusher
                     for _ in 0..nppc
                     {
                         let mut is_placed = false;
-                        for attempt in 0..max_attemps
+                        for _ in 0..max_attemps
                         {
                             let x = cell_x0 + rng.gen_range(0.0..1.0) * config.dx;
                             let y = cell_y0 + rng.gen_range(0.0..1.0) * config.dx;
@@ -113,7 +113,6 @@ where T: Interaction, U: Pusher
     }
     fn calculateforces(&mut self)
     {
-        let n = self.particles.len();
         let lx = self.config.dx * self.config.nx as f64;
         let ly = self.config.dx * self.config.ny as f64;
         let shifts = [
@@ -124,17 +123,17 @@ where T: Interaction, U: Pusher
         let particles = &self.particles;
         self.forces.par_iter_mut().enumerate().for_each(|(i,force_i)| {
             let mut force = Vect2D::default();
-            let particle_i = &particles[i];
+            let particle_i = particles[i];
             for j in 0..particles.len()
             {
                 if i == j {continue;}
-                let particle_j = &particles[j];
-                force = &force + &self.potencial.calc_forces(particle_i, particle_j);
+                let particle_j = particles[j];
+                force = force + self.potencial.calc_forces(particle_i, particle_j);
                 for (shift_x, shift_y) in shifts
                 {
                     let virtual_x = particle_j.pos.x + shift_x;
                     let virtual_y = particle_j.pos.y + shift_y;
-                    force = &force + &self.potencial.calc_forces(particle_i, &Particle::new(particle_j.mass,
+                    force = force + self.potencial.calc_forces(particle_i, Particle::new(particle_j.mass,
                                                             Point2D::new(virtual_x, virtual_y)));
                 }
             }
@@ -147,13 +146,13 @@ where T: Interaction, U: Pusher
         let mut total_mass = 0.0;
         for particle in &self.particles
         {
-            total_momentum = &total_momentum + &(particle.mass * &particle.vel);
+            total_momentum = total_momentum + (particle.mass * particle.vel);
             total_mass = total_mass + particle.mass;
         }
-        let drift_velicity = &total_momentum / total_mass;
+        let drift_velicity = total_momentum / total_mass;
         for particle in &mut self.particles
         {
-            particle.vel = &particle.vel - &drift_velicity;
+            particle.vel = particle.vel - drift_velicity;
         }
     }
     pub fn maxvell_create(config: &'a Grid2DConfig, time: f64, dt: f64, potential: T, pusher: U, particle_data: &[(f64, usize, f64)]) -> Self
@@ -179,7 +178,7 @@ where T: Interaction, U: Pusher
                     for _ in 0..nppc
                     {
                         let mut is_placed = false;
-                        for attempt in 0..max_attemps
+                        for _ in 0..max_attemps
                         {
                             let x = cell_x0 + rng.gen_range(0.0..1.0) * config.dx;
                             let y = cell_y0 + rng.gen_range(0.0..1.0) * config.dx;
@@ -256,6 +255,7 @@ where T: Interaction, U: Pusher
         {
             self.calculateforces();
             self.push();
+            self.apply_periodic_boundaries();
             self.current_time = self.current_time + self.dt;
             if step % (steps / 10).max(1) == 0
             {

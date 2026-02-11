@@ -21,8 +21,8 @@ impl Pusher for SimplePusher
     fn push(&self, particles: &mut [Particle], forces: &[Vect2D], dt: f64)
     {
         particles.par_iter_mut().enumerate().for_each(|(i, particle_i)| {
-            particle_i.vel = &particle_i.vel + &(&(&forces[i] / particle_i.mass) * dt);
-            particle_i.pos = &particle_i.pos + &(&particle_i.vel * dt).vect_to_point();
+            particle_i.vel = particle_i.vel + forces[i] / particle_i.mass * dt;
+            particle_i.pos = particle_i.pos + particle_i.vel * dt;
         })
         // for (i, particle) in particles.iter_mut().enumerate()
         // {

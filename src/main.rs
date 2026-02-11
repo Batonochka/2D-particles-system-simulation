@@ -5,8 +5,7 @@ mod pusher;
 mod particlesystem;
 mod saver;
 // mod potentiallib;
-use iteraction::Interaction;
-use std::{os::unix::process::ExitStatusExt, time::{Duration, Instant}};
+use std::{time::{Duration, Instant}};
 
 
 fn main() {
@@ -126,8 +125,16 @@ fn main() {
 }
 
 // залей все фигню на гитхаб, сделай ассоцированные типы для вектора и точки
+// для полностью адресной арифметики
 //duration: 9.079760721s
 // duration: 7.531280302s
 // duration: 7.064175937s
 // duration: 6.8950708s
 // duration: 6.849452817s
+// для copy арифметики (не copy только vec<Particle>, Particle, Vect2D, Point2D - copy типы)
+//duration: 8.876638253s
+// duration: 8.900980672s
+// duration: 8.550667815s
+// duration: 8.487186972s
+// duration: 8.478270549s
+// решение - использовать copy для векторов, с частицами и их массивами работать через адреса
